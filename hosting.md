@@ -1,12 +1,12 @@
-# Running a disc-clone server
+# Running a vadio server
 
-A disc-clone server is where people meet: the app connects to it, lists
+A vadio server is where people meet: the app connects to it, lists
 its rooms and lets you join them. Every server has its own name, picture
 and password, and the app can be connected to several servers at once.
 
 Behind a server are two programs on one machine:
 
-- **the disc-clone server**, which the app connects to. It checks the
+- **the vadio server**, which the app connects to. It checks the
   password, keeps track of who is in which room, and hands out passes to
   the rooms;
 - **the media server** ([LiveKit](https://livekit.io)), which carries the
@@ -32,9 +32,9 @@ All three use the same settings file, [`server.toml`](#the-settings-servertoml).
 1. **Get the program** from the project's releases, the same page the
    app's installer is on:
 
-   - on Windows, `disc-clone-server-<version>-windows-x64.exe`;
-   - on Linux, `disc-clone-server-<version>-linux-x64` for most PCs and
-     rented servers, or `disc-clone-server-<version>-linux-arm64` for
+   - on Windows, `vadio-server-<version>-windows-x64.exe`;
+   - on Linux, `vadio-server-<version>-linux-x64` for most PCs and
+     rented servers, or `vadio-server-<version>-linux-arm64` for
      ARM machines, such as a Raspberry Pi 4 or 5 with a 64-bit system.
      `uname -m` tells which a machine is: `x86_64` or `aarch64`. Either
      program runs on any Linux, whatever the distribution. The ARM one
@@ -42,22 +42,22 @@ All three use the same settings file, [`server.toml`](#the-settings-servertoml).
 
    To build it yourself instead, see [Building it yourself](#building-it-yourself).
 
-2. **Put it in a folder of its own**, such as `disc-clone-server`. Its
+2. **Put it in a folder of its own**, such as `vadio-server`. Its
    settings will be kept next to it. On Linux, copy the link to the file
    from the release page and download it there, under the name
-   `disc-clone-server`, then allow it to run:
+   `vadio-server`, then allow it to run:
 
    ```sh
-   mkdir disc-clone-server
-   cd disc-clone-server
-   curl -fL -o disc-clone-server <the link to the file>
-   chmod +x disc-clone-server
+   mkdir vadio-server
+   cd vadio-server
+   curl -fL -o vadio-server <the link to the file>
+   chmod +x vadio-server
    ```
 
 3. **Start it** from that folder:
 
    ```sh
-   ./disc-clone-server
+   ./vadio-server
    ```
 
    On Windows, double-click it. Windows may ask whether to let it through
@@ -67,14 +67,14 @@ All three use the same settings file, [`server.toml`](#the-settings-servertoml).
    password, `media-key.toml`, the media server's key, and the
    certificate the connection is encrypted with (`tls-cert.pem` and
    `tls-key.pem`). It also unpacks the media server, once, into a folder
-   of its own (`%LOCALAPPDATA%\disc-clone-server` on Windows,
-   `~/.local/share/disc-clone-server` on Linux). Then the server prints
+   of its own (`%LOCALAPPDATA%\vadio-server` on Windows,
+   `~/.local/share/vadio-server` on Linux). Then the server prints
    what people need to connect:
 
    ```text
-   disc-clone server (no name yet) is running.
+   vadio server (no name yet) is running.
 
-     Settings:    /home/you/disc-clone-server/server.toml
+     Settings:    /home/you/vadio-server/server.toml
      Logo:        none
      Certificate: the server's own (tls-cert.pem)
      Open to:     this machine only
@@ -158,8 +158,11 @@ server's key instead, the way SSH does. The server makes a key and a
 certificate on its first start and prints the key's fingerprint next to
 the password. Give people the fingerprint with the invitation and the app
 checks it on the first connection (it goes under "Advanced settings" in
-the server form); left out, the app takes whatever key the server shows
-the first time and holds the server to it from then on. Either way the
+the server form). The invitation code the app makes ("Invite people" in
+a server's menu, once you have added the server yourself) carries the
+address, the password and the fingerprint together. With the fingerprint
+left out, the app takes whatever key the server shows the first time and
+holds the server to it from then on. Either way the
 app refuses the server if its key changes, saying so with the new
 fingerprint, and the person puts the new one in under Edit server, or
 clears it to take the new key.
@@ -215,6 +218,40 @@ the `owner` on the name's line. The change applies at the next start.
 If not, the second app was the one that was not who it said, and there
 is nothing to do.
 
+### Admins
+
+An admin can put somebody out of the room they are in, ban them from
+the server, change or delete anybody's message in the chat, and make
+others admins or take that away. All of it is done in the app: in the
+menu on a person's name in a room, in the chat, and under "Members" in
+the server's menu, which lists everybody who has a name on the server.
+
+The first admin is made with a code. While the server has no admin, it
+keeps a code in `admin-code.txt`, next to `server.toml`, and says it in
+its log every time it starts. Give it to whoever is to be the admin,
+yourself perhaps: they choose "Become admin" in the server's menu in
+the app and enter it. The code is good once; the file is removed when
+it is used. Only somebody who can read the server's folder or its log
+gets at it. Should the last admin stop being one, the server makes a
+new code.
+
+Admins and bans are kept in `names.toml`, with the name they concern:
+`admin = true` makes the app install that owns the name an admin, and
+`banned = "…"` (the day and who did it) turns it away. Both can be
+changed there by hand as well, with the server stopped: it reads the
+file when it starts and writes it anew whenever something in it
+changes. An admin who takes a new name stays an admin.
+
+A ban is on the app install, not on the name alone: a banned install is
+turned away under any name, and its name stays reserved. It does not
+stop somebody determined: an app set up afresh is a new install, which
+the password still lets in. To keep somebody out for good, change the
+password too and give the new one to everybody else, for which a new
+invitation code is the quickest way.
+
+Everything an admin does is written to the server's log, with who did
+it.
+
 ### The logo
 
 Put a PNG, JPEG, GIF or WebP picture of at most 1 MB in the same folder as
@@ -252,6 +289,25 @@ joined, how calls and shares went, the names of their sound devices,
 and what went wrong. Apps up to 0.6.2 also wrote down the titles of
 windows they shared; later ones leave them out. Treat the files as the
 person's private notes.
+
+### Chat
+
+The server keeps one chat that everybody who is let in can read and
+write, in `chat.db` next to `server.toml` (`deploy/data` with Docker),
+a SQLite database only the server's user can read. It is there after a
+restart, and it grows with every message: nothing is deleted by itself.
+A message can be changed or taken back only from the app install that
+wrote it. Each voice room but the lobby also has a chat of its own for
+the people in it, which is never written down and is gone when the room
+empties. The lobby, the room that is always there, has none: the
+server's chat is the one for it.
+
+To empty the server's chat, stop the server, delete `chat.db`, and
+start it again: it starts a new, empty one. A `chat.db` that cannot be
+opened stops the server at the start with a message that says so;
+move it away to start with an empty chat. For somebody who knows
+SQLite, the messages are in the table `messages`; change the file only
+while the server is stopped.
 
 ## Letting others in
 
@@ -311,8 +367,8 @@ A service is a program the system starts by itself when the machine
 starts, starts again if it stops, and keeps running when nobody is
 logged in. On Linux that is done by systemd, which nearly every
 distribution has (Ubuntu, Debian, Fedora, Raspberry Pi OS and the
-rest). The server then runs as a user of its own, `disc-clone`, that may
-touch nothing but the server's folder, `/var/lib/disc-clone-server`.
+rest). The server then runs as a user of its own, `vadio`, that may
+touch nothing but the server's folder, `/var/lib/vadio-server`.
 
 Try the program [on its own](#running-it-on-its-own) first if you like;
 nothing it writes there is used by the service, which starts afresh in
@@ -321,28 +377,28 @@ its own folder.
 ### Installing it
 
 1. **Download** the program (see [Running it on its own](#running-it-on-its-own)
-   for which one) and the service file, `disc-clone-server.service`,
+   for which one) and the service file, `vadio-server.service`,
    from the same release page, into one folder:
 
    ```sh
-   curl -fL -o disc-clone-server <the link to the program>
-   curl -fL -o disc-clone-server.service <the link to disc-clone-server.service>
+   curl -fL -o vadio-server <the link to the program>
+   curl -fL -o vadio-server.service <the link to vadio-server.service>
    ```
 
 2. **Make the server's user**, put the program where programs go, and
    hand the service file to systemd:
 
    ```sh
-   sudo useradd --system --home-dir /var/lib/disc-clone-server --shell /usr/sbin/nologin disc-clone
-   sudo install -m 755 disc-clone-server /usr/local/bin/disc-clone-server
-   sudo install -m 644 disc-clone-server.service /etc/systemd/system/disc-clone-server.service
+   sudo useradd --system --home-dir /var/lib/vadio-server --shell /usr/sbin/nologin vadio
+   sudo install -m 755 vadio-server /usr/local/bin/vadio-server
+   sudo install -m 644 vadio-server.service /etc/systemd/system/vadio-server.service
    sudo systemctl daemon-reload
    ```
 
 3. **Start it**, now and from now on whenever the machine starts:
 
    ```sh
-   sudo systemctl enable --now disc-clone-server
+   sudo systemctl enable --now vadio-server
    ```
 
 4. **Read what it says.** What the server prints goes to the system's
@@ -351,46 +407,46 @@ its own folder.
    [above](#running-it-on-its-own):
 
    ```sh
-   sudo journalctl -u disc-clone-server
+   sudo journalctl -u vadio-server
    ```
 
    The password is in `server.toml` as well, whenever you need it again:
 
    ```sh
-   sudo grep '^password' /var/lib/disc-clone-server/server.toml
+   sudo grep '^password' /var/lib/vadio-server/server.toml
    ```
 
-5. **Set it up** in `/var/lib/disc-clone-server/server.toml` (see
+5. **Set it up** in `/var/lib/vadio-server/server.toml` (see
    [The settings](#the-settings-servertoml) and
    [Letting others in](#letting-others-in)). The file belongs to the
    server's user, so edit it with `sudoedit`, which leaves it that way:
 
    ```sh
-   sudoedit /var/lib/disc-clone-server/server.toml
+   sudoedit /var/lib/vadio-server/server.toml
    ```
 
    A logo goes into the same folder, also as the server's:
 
    ```sh
-   sudo install -o disc-clone -g disc-clone -m 600 logo.png /var/lib/disc-clone-server/
+   sudo install -o vadio -g vadio -m 600 logo.png /var/lib/vadio-server/
    ```
 
    Name, logo and password apply at once. For the rest, start it again:
 
    ```sh
-   sudo systemctl restart disc-clone-server
+   sudo systemctl restart vadio-server
    ```
 
 6. **Open the firewall**, if the machine has one turned on (below).
 
 Day to day:
 
-- **Is it running?** `systemctl status disc-clone-server`
-- **What is it saying?** `sudo journalctl -u disc-clone-server -f` follows
+- **Is it running?** `systemctl status vadio-server`
+- **What is it saying?** `sudo journalctl -u vadio-server -f` follows
   the log as it is written; Ctrl+C stops following, not the server.
-- **Stopping and starting**: `sudo systemctl stop disc-clone-server`,
-  `sudo systemctl start disc-clone-server`.
-- **Log files people send** land in `/var/lib/disc-clone-server/logs-from-apps`;
+- **Stopping and starting**: `sudo systemctl stop vadio-server`,
+  `sudo systemctl start vadio-server`.
+- **Log files people send** land in `/var/lib/vadio-server/logs-from-apps`;
   `sudo ls -R` and `sudo less` show them.
 
 ### Opening the firewall
@@ -439,18 +495,18 @@ updated before the apps. Then download the new program, put it in place
 of the old one, and start it again:
 
 ```sh
-curl -fL -o disc-clone-server <the link to the new program>
-sudo install -m 755 disc-clone-server /usr/local/bin/disc-clone-server
-sudo systemctl restart disc-clone-server
+curl -fL -o vadio-server <the link to the new program>
+sudo install -m 755 vadio-server /usr/local/bin/vadio-server
+sudo systemctl restart vadio-server
 ```
 
-Everything in `/var/lib/disc-clone-server` stays as it is. The restart
+Everything in `/var/lib/vadio-server` stays as it is. The restart
 takes a few seconds. Meanwhile the app says the server cannot be reached
 and tries again by itself every few seconds; people in a room lose the
 sound for that moment and may have to join the room again.
 
 A new version may bring a new media server, which is unpacked next to
-the old one, into `/var/lib/disc-clone-server/disc-clone-server/livekit-<version>`.
+the old one, into `/var/lib/vadio-server/vadio-server/livekit-<version>`.
 The old one's folder can then be deleted. If the release notes say the
 service file changed, install the new one as in step 2 of
 [Installing it](#installing-it), `sudo systemctl daemon-reload` included,
@@ -458,7 +514,7 @@ before the restart.
 
 ### What to back up
 
-Everything a server has is in one folder: `/var/lib/disc-clone-server`
+Everything a server has is in one folder: `/var/lib/vadio-server`
 for the service, the program's folder when it runs on its own, and
 `deploy/data` with Docker. What is in it, and what losing it costs:
 
@@ -466,28 +522,30 @@ for the service, the program's folder when it runs on its own, and
 | --- | --- | --- |
 | `server.toml` | The settings, the password among them. | A new one is written with a new password, which everybody has to be given. |
 | `tls-key.pem`, `tls-cert.pem` | The server's key and certificate. | A new key is made. Every app refuses the server once and has to take the new fingerprint, and nobody can use their name until `names.toml` is cleared (see [Encryption](#encryption)). |
-| `names.toml` | Which install each name belongs to. | Names are no longer reserved: whoever connects first under a name gets it (see [Names](#names)). |
+| `names.toml` | Which install each name belongs to, who is an admin and who is banned. | Names are no longer reserved: whoever connects first under a name gets it (see [Names](#names)). There is no admin, so the server makes a code for a new one, and nobody is banned (see [Admins](#admins)). |
+| `admin-code.txt` | The code that makes the first admin, while there is none. | The server writes a new one at its next start. |
 | `media-key.toml` | The media server's key. | Little: a new key is made, and people join their room again. |
 | the logo | The picture named in `server.toml`. | The app shows the first letters of the name. |
 | `logs-from-apps` | Log files people sent. | Only those files. |
+| `chat.db` | The server's chat. | The chat starts empty (see [Chat](#chat)). |
 
-The `disc-clone-server` folder inside, with the unpacked media server, is
+The `vadio-server` folder inside, with the unpacked media server, is
 made again by itself and need not be kept.
 
 To make a backup of the service's folder into a file only you can read,
-`disc-clone-server-backup.tar.gz` in the folder you are in:
+`vadio-server-backup.tar.gz` in the folder you are in:
 
 ```sh
-(umask 077; sudo tar -czf - -C /var/lib --exclude=disc-clone-server/disc-clone-server disc-clone-server > disc-clone-server-backup.tar.gz)
+(umask 077; sudo tar -czf - -C /var/lib --exclude=vadio-server/vadio-server vadio-server > vadio-server-backup.tar.gz)
 ```
 
 Keep it somewhere safe: it holds the password and the keys. To put it
 back, on the same machine or a new one where the service is installed:
 
 ```sh
-sudo systemctl stop disc-clone-server
-sudo tar -xzf disc-clone-server-backup.tar.gz -C /var/lib
-sudo systemctl start disc-clone-server
+sudo systemctl stop vadio-server
+sudo tar -xzf vadio-server-backup.tar.gz -C /var/lib
+sudo systemctl start vadio-server
 ```
 
 ### Removing it
@@ -497,11 +555,11 @@ the fourth command, everything the server kept. Make a backup first if
 there is anything you want to keep.
 
 ```sh
-sudo systemctl disable --now disc-clone-server
-sudo rm /etc/systemd/system/disc-clone-server.service /usr/local/bin/disc-clone-server
+sudo systemctl disable --now vadio-server
+sudo rm /etc/systemd/system/vadio-server.service /usr/local/bin/vadio-server
 sudo systemctl daemon-reload
-sudo rm -r /var/lib/disc-clone-server
-sudo userdel disc-clone
+sudo rm -r /var/lib/vadio-server
+sudo userdel vadio
 ```
 
 Close the port in the firewall again: `sudo ufw delete allow 7879/tcp`
@@ -522,8 +580,8 @@ turned on in its settings; there, running the program itself is simpler.)
 1. Get the project and start the server from its `deploy` folder:
 
    ```sh
-   git clone <this repository> disc-clone
-   cd disc-clone/deploy
+   git clone <this repository> vadio
+   cd vadio/deploy
    docker compose up -d --build
    ```
 
@@ -564,10 +622,10 @@ as a Raspberry Pi with a 32-bit system. It needs [Rust](https://rustup.rs).
 In the project folder:
 
 ```sh
-cargo build --release -p server --bin disc-clone-server
+cargo build --release -p server --bin vadio-server
 ```
 
-The program is then `target/release/disc-clone-server` (`.exe` on
+The program is then `target/release/vadio-server` (`.exe` on
 Windows). The first build downloads the media server, LiveKit, to pack
 it in; LiveKit's own checksum is checked. A program built this way on
 Linux runs on that machine, and on others with the same or a newer
@@ -589,7 +647,7 @@ at its top.
   if the system allows larger buffers, as LiveKit suggests:
 
   ```sh
-  echo 'net.core.rmem_max = 5000000' | sudo tee /etc/sysctl.d/90-disc-clone-server.conf
+  echo 'net.core.rmem_max = 5000000' | sudo tee /etc/sysctl.d/90-vadio-server.conf
   sudo sysctl --system
   ```
 
@@ -622,10 +680,10 @@ at its top.
   Make the folder yours (`sudo chown -R "$(id -u):$(id -g)" data`), and
   check the ids as described under [Running it with Docker](#running-it-with-docker).
 - **The service does not start, or keeps starting again**:
-  `systemctl status disc-clone-server` and
-  `sudo journalctl -u disc-clone-server -n 50` say why. "Permission
-  denied" for a file in `/var/lib/disc-clone-server` means it was put
-  there as another user: `sudo chown -R disc-clone:disc-clone /var/lib/disc-clone-server`.
+  `systemctl status vadio-server` and
+  `sudo journalctl -u vadio-server -n 50` say why. "Permission
+  denied" for a file in `/var/lib/vadio-server` means it was put
+  there as another user: `sudo chown -R vadio:vadio /var/lib/vadio-server`.
 - **The server stops at once, saying `livekit-server` was not found**: the
   program was built without the media server packed in (on a system LiveKit
   has no release for). Put LiveKit's `livekit-server` next to it, or name

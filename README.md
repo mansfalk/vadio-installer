@@ -1,10 +1,10 @@
-# disc-clone
+# vadio
 
-Voice rooms and screen sharing for a group of friends, on a server one of
-you runs. The app is for Windows; the server runs on Windows and Linux.
+Voice rooms, screen sharing and chat for a group of friends, on a server
+one of you runs. The app is for Windows; the server runs on Windows and Linux.
 
 Everything to download is on the
-[latest release](https://github.com/mansfalk/dc-clone-installer/releases/latest).
+[latest release](https://github.com/mansfalk/vadio-installer/releases/latest).
 
 - [Installing the app](#installing-the-app)
 - [Hosting a server](#hosting-a-server)
@@ -14,7 +14,7 @@ Everything to download is on the
 For Windows 10 and 11 (64-bit).
 
 1. Download
-   [`disc-clone-win-Setup.exe`](https://github.com/mansfalk/dc-clone-installer/releases/latest/download/disc-clone-win-Setup.exe)
+   [`vadio-win-Setup.exe`](https://github.com/mansfalk/vadio-installer/releases/latest/download/vadio-win-Setup.exe)
    and run it. It installs for you alone, without asking for
    administrator rights, and starts the app.
 
@@ -22,8 +22,13 @@ For Windows 10 and 11 (64-bit).
    carries no signature from a certificate authority. Press **More
    info**, then **Run anyway**.
 
-2. In the app, press **+** in the column on the left ("Add a server") and
-   fill in what whoever runs the server gave you:
+2. In the app, press **+** in the column on the left ("Add a server").
+
+   If you were sent an **invitation code** (it starts with
+   `vadio-invite1.`), paste it as the address: it fills in everything
+   but your name.
+
+   Otherwise fill in what whoever runs the server gave you:
 
    - **Address** and **port** (the port is 7879 unless they say otherwise);
    - **Password**;
@@ -32,8 +37,12 @@ For Windows 10 and 11 (64-bit).
      given one. Left empty, the app takes the server's key the first time
      it connects and holds the server to it from then on.
 
-3. Click a room to join it. The app can be connected to several servers
-   at once.
+3. Click a room to join it. The server's chat is in the middle of the
+   window, for everybody on the server, in a room or not. The app can be
+   connected to several servers at once.
+
+The colours can be changed under "Look" in the settings (the cog at the
+bottom left).
 
 The app updates itself: when a new version is out it is fetched in the
 background, and the app says so and offers to restart into it.
@@ -48,20 +57,20 @@ One program, with nothing else to install. It needs a machine the others
 can reach: your own PC, a machine at home that is always on (a Raspberry
 Pi will do), or a rented server.
 
-The steps below are the short version. [HOSTING.md](HOSTING.md) has the
+The steps below are the short version. [hosting.md](hosting.md) has the
 whole guide: every setting, running it as a service that starts with the
 machine, Docker, backing up, updating and what to do when something does
 not work.
 
 ### 1. Get the program
 
-From the [latest release](https://github.com/mansfalk/dc-clone-installer/releases/latest):
+From the [latest release](https://github.com/mansfalk/vadio-installer/releases/latest):
 
 | Machine | File |
 | --- | --- |
-| Windows | `disc-clone-server-<version>-windows-x64.exe` |
-| Linux, most PCs and rented servers (`uname -m` says `x86_64`) | `disc-clone-server-<version>-linux-x64` |
-| Linux on ARM, such as a Raspberry Pi 4 or 5 with a 64-bit system (`aarch64`) | `disc-clone-server-<version>-linux-arm64` |
+| Windows | `vadio-server-<version>-windows-x64.exe` |
+| Linux, most PCs and rented servers (`uname -m` says `x86_64`) | `vadio-server-<version>-linux-x64` |
+| Linux on ARM, such as a Raspberry Pi 4 or 5 with a 64-bit system (`aarch64`) | `vadio-server-<version>-linux-arm64` |
 
 The Linux programs run on any distribution. The ARM one has not been
 tried on a real ARM machine yet.
@@ -75,11 +84,11 @@ Put it in a folder of its own; its settings are kept next to it.
 - **Linux**:
 
   ```sh
-  mkdir disc-clone-server
-  cd disc-clone-server
-  curl -fL -o disc-clone-server <the link to the file, copied from the release page>
-  chmod +x disc-clone-server
-  ./disc-clone-server
+  mkdir vadio-server
+  cd vadio-server
+  curl -fL -o vadio-server <the link to the file, copied from the release page>
+  chmod +x vadio-server
+  ./vadio-server
   ```
 
 The first start writes `server.toml` with a made-up password and prints
@@ -130,32 +139,41 @@ Out of the box only the machine itself can connect.
      joins the same network, and nobody else can reach the server at all.
      This is the simplest and safest way for a group of friends.
 
-3. Give the others the address, the port, the password and, if you like,
-   the fingerprint.
+3. Add the server in your own app, then choose **Invite people** in the
+   server's menu (the three dots beside its name) and send the code it
+   shows to the others. It holds the address, the port, the password and
+   the fingerprint, so whoever has it can get in. You can also give them
+   those four by hand.
+
+4. Make yourself the server's admin. A server without one prints a code
+   when it starts and keeps it in `admin-code.txt` next to `server.toml`.
+   Choose **Become admin** in the server's menu in the app and enter it.
+   An admin can put people out of a room, ban them, delete messages and
+   make others admins.
 
 ### 4. Keep it running (Linux)
 
 Started in a terminal, the server stops when you log out. To have it
 start with the machine and keep running, install it as a service. The
-release has the file for it, `disc-clone-server.service`:
+release has the file for it, `vadio-server.service`:
 
 ```sh
-curl -fL -o disc-clone-server.service <the link to disc-clone-server.service>
-sudo useradd --system --home-dir /var/lib/disc-clone-server --shell /usr/sbin/nologin disc-clone
-sudo install -m 755 disc-clone-server /usr/local/bin/disc-clone-server
-sudo install -m 644 disc-clone-server.service /etc/systemd/system/disc-clone-server.service
+curl -fL -o vadio-server.service <the link to vadio-server.service>
+sudo useradd --system --home-dir /var/lib/vadio-server --shell /usr/sbin/nologin vadio
+sudo install -m 755 vadio-server /usr/local/bin/vadio-server
+sudo install -m 644 vadio-server.service /etc/systemd/system/vadio-server.service
 sudo systemctl daemon-reload
-sudo systemctl enable --now disc-clone-server
+sudo systemctl enable --now vadio-server
 ```
 
-The service keeps its own settings in `/var/lib/disc-clone-server`, apart
+The service keeps its own settings in `/var/lib/vadio-server`, apart
 from the folder you tried the program in, so it starts with a new
 password. Read it, set the server up, and start it again:
 
 ```sh
-sudo journalctl -u disc-clone-server
-sudoedit /var/lib/disc-clone-server/server.toml
-sudo systemctl restart disc-clone-server
+sudo journalctl -u vadio-server
+sudoedit /var/lib/vadio-server/server.toml
+sudo systemctl restart vadio-server
 ```
 
 ### Updating a server
