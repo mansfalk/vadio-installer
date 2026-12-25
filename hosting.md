@@ -66,7 +66,8 @@ All three use the same settings file, [`server.toml`](#the-settings-servertoml).
 4. The first start writes `server.toml` in that folder, with a made-up
    password, `media-key.toml`, the media server's key, and the
    certificate the connection is encrypted with (`tls-cert.pem` and
-   `tls-key.pem`). It also unpacks the media server, once, into a folder
+   `tls-key.pem`; a second one, `browser-cert.pem` and
+   `browser-key.pem`, is for [browsers](#browsers)). It also unpacks the media server, once, into a folder
    of its own (`%LOCALAPPDATA%\vadio-server` on Windows,
    `~/.local/share/vadio-server` on Linux). Then the server prints
    what people need to connect:
@@ -174,6 +175,25 @@ Whoever has a certificate for a domain of their own names its PEM files
 in `tls_certificate` and `tls_key`; the fingerprint is of the key, so a
 certificate renewed with the same key keeps it.
 
+### Browsers
+
+Browsers connect to the server through the same port as the app, over
+TCP, with nothing to set up. A browser only connects to a server whose
+certificate it knows beforehand, so the server has one for browsers,
+`browser-cert.pem`, made on its first start and good for as long as the
+file is kept. Its fingerprint is in every invitation the app makes. An
+invitation from before the server was updated is still good for the app,
+but not for a browser: make a new one.
+
+Keep `browser-key.pem` to yourself, and both files with your backup. If
+they are lost, browsers need a new invitation, and the names people use
+there have to be cleared first (see [Names](#names)): in a browser, the
+proof that a name is one's own goes by this certificate. A certificate
+of your own in `tls_certificate` is not used for browsers.
+
+Firefox cannot connect to a server by a name such as
+`friends.example.org`, only by its IP address. Other browsers can.
+
 ### Names
 
 A name belongs to the first app install that connects under it: the app
@@ -190,9 +210,24 @@ nobody fills it by making up installs, one address may bring 20 installs
 the server has not seen before in an hour; the next is told to try again
 later. Installs it knows always get in.
 
+Somebody with more than one computer goes by the same name on all of
+them by linking them: "Link another device" in the server's menu in the
+app makes a code, which works once and within 10 minutes, and on the
+other computer it goes in where a server is added. The devices are kept
+under the name in `names.toml` (`devices`), up to ten for one person.
+They are one person to the server: a new name taken on one is the name
+on all, an admin is one on all of them, a ban turns all of them away,
+and what was written in the chat on one can be changed on another.
+Coming into a room on one device takes the person out of it on the
+other. To take a linked device off, stop the server and delete its entry
+under `devices`; the first one, the `owner`, cannot be taken off that way.
+A server older than this drops the entries when it writes the file, and
+the devices have to be linked again.
+
 Somebody who reinstalls the app, or loses its settings, has a new secret
-and cannot use their old name until it is freed: delete its line in
-`names.toml`. The change applies at the next start. The same goes for
+and cannot use their old name until they link the app from another of
+their devices, or, if they have none, until the name is freed: delete its
+line in `names.toml`. The change applies at the next start. The same goes for
 everybody at once if the server's key is made anew (see
 [Encryption](#encryption)): every proof changes with it, so delete
 `names.toml` then. Apps from before names were reserved have no secret
@@ -297,7 +332,7 @@ write, in `chat.db` next to `server.toml` (`deploy/data` with Docker),
 a SQLite database only the server's user can read. It is there after a
 restart, and it grows with every message: nothing is deleted by itself.
 A message can be changed or taken back only from the app install that
-wrote it. Each voice room but the lobby also has a chat of its own for
+wrote it, or another device linked to it. Each voice room but the lobby also has a chat of its own for
 the people in it, which is never written down and is gone when the room
 empties. The lobby, the room that is always there, has none: the
 server's chat is the one for it.
@@ -522,7 +557,8 @@ for the service, the program's folder when it runs on its own, and
 | --- | --- | --- |
 | `server.toml` | The settings, the password among them. | A new one is written with a new password, which everybody has to be given. |
 | `tls-key.pem`, `tls-cert.pem` | The server's key and certificate. | A new key is made. Every app refuses the server once and has to take the new fingerprint, and nobody can use their name until `names.toml` is cleared (see [Encryption](#encryption)). |
-| `names.toml` | Which install each name belongs to, who is an admin and who is banned. | Names are no longer reserved: whoever connects first under a name gets it (see [Names](#names)). There is no admin, so the server makes a code for a new one, and nobody is banned (see [Admins](#admins)). |
+| `browser-key.pem`, `browser-cert.pem` | The same for browsers. | New ones are made. Everybody who uses a browser needs a new invitation, and cannot use their name there until it is cleared (see [Browsers](#browsers)). |
+| `names.toml` | Which installs each name belongs to, who is an admin and who is banned. | Names are no longer reserved: whoever connects first under a name gets it (see [Names](#names)). There is no admin, so the server makes a code for a new one, and nobody is banned (see [Admins](#admins)). |
 | `admin-code.txt` | The code that makes the first admin, while there is none. | The server writes a new one at its next start. |
 | `media-key.toml` | The media server's key. | Little: a new key is made, and people join their room again. |
 | the logo | The picture named in `server.toml`. | The app shows the first letters of the name. |
@@ -631,7 +667,11 @@ it in; LiveKit's own checksum is checked. A program built this way on
 Linux runs on that machine, and on others with the same or a newer
 version of the distribution. The released Linux programs, which run on
 any, are made with `./release-linux.sh`; how to set that up is written
-at its top.
+at its top. With Docker nothing has to be set up:
+
+```sh
+docker build -f deploy/release-linux.Dockerfile --output releases .
+```
 
 ## Good to know
 

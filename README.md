@@ -1,12 +1,15 @@
 # vadio
 
 Voice rooms, screen sharing and chat for a group of friends, on a server
-one of you runs. The app is for Windows; the server runs on Windows and Linux.
+one of you runs. The app is for Windows, and there is
+[a page for browsers](https://mansfalk.github.io/vadio-installer/); the
+server runs on Windows and Linux.
 
 Everything to download is on the
 [latest release](https://github.com/mansfalk/vadio-installer/releases/latest).
 
 - [Installing the app](#installing-the-app)
+- [In a browser](#in-a-browser)
 - [Hosting a server](#hosting-a-server)
 
 ## Installing the app
@@ -47,9 +50,30 @@ bottom left).
 The app updates itself: when a new version is out it is fetched in the
 background, and the app says so and offers to restart into it.
 
-Your name on a server belongs to this install of the app. After
-reinstalling, or on another PC, ask whoever runs the server to free the
-name before you can use it again.
+Your name on a server belongs to this install of the app. To use it on
+another PC or in a browser too, choose **Link another device** in the
+server's menu (the three dots beside its name) and paste the code it shows
+on the other one, where you would add a server. The code works once, for
+ten minutes. After reinstalling with no other device linked, ask whoever
+runs the server to free the name before you can use it again.
+
+## In a browser
+
+Nothing to install: open <https://mansfalk.github.io/vadio-installer/>,
+paste an invitation code, and choose your name. If you use the app
+already, paste a code from **Link another device** instead, and you go by
+the same name. There are rooms with voice, screen sharing and the
+server's chat, much as in the app.
+
+- The server has to be at version 0.9.0 or later, and so does the app the
+  invitation was made with.
+- **To share a screen with its sound, use Chrome or Edge**, and turn on
+  the switch for sound in the browser's own dialog. Firefox and Safari
+  cannot share sound, but they play what others share.
+- Firefox only reaches a server by its IP address, not by a name such as
+  `friends.example.org`.
+- Only in the app: the rooms' own chats, volume for each person, choosing
+  devices, push-to-talk, and sharing only a part of a screen.
 
 ## Hosting a server
 
@@ -142,8 +166,9 @@ Out of the box only the machine itself can connect.
 3. Add the server in your own app, then choose **Invite people** in the
    server's menu (the three dots beside its name) and send the code it
    shows to the others. It holds the address, the port, the password and
-   the fingerprint, so whoever has it can get in. You can also give them
-   those four by hand.
+   the fingerprint, so whoever has it can get in. The same code works in
+   the app and [in a browser](#in-a-browser). For the app you can also
+   give them those four by hand.
 
 4. Make yourself the server's admin. A server without one prints a code
    when it starts and keeps it in `admin-code.txt` next to `server.toml`.
@@ -179,15 +204,18 @@ sudo systemctl restart vadio-server
 ### Updating a server
 
 Download the new program, put it in place of the old one and start it
-again; the settings stay. The notes on each release say what changed for
+again; the settings stay. After an update from before 0.9.0, people who
+want to use a browser need a new invitation. The notes on each release say what changed for
 whoever runs a server, and whether the server has to be updated before
 the apps.
 
 ### Good to know
 
-- Keep `tls-key.pem` and `media-key.toml`, next to `server.toml`, to
-  yourself, and back the folder up: with a new `tls-key.pem` everybody
-  has to accept the server anew and take their names again.
+- Keep `tls-key.pem`, `browser-key.pem` and `media-key.toml`, next to
+  `server.toml`, to yourself, and back the folder up: with a new
+  `tls-key.pem` everybody has to accept the server anew and take their
+  names again, and with a new `browser-key.pem` the same goes for
+  everybody who uses a browser, who also need a new invitation.
 - The password is kept as plain text in `server.toml` and in the app's
   settings. Do not reuse one that matters elsewhere.
 - The server listens on IPv4 only.

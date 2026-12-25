@@ -4,6 +4,77 @@ What changed in each version, for the people who use it. The installed
 app updates itself; the server is downloaded and started again by whoever
 runs it.
 
+## 0.9.0
+
+Apps and servers at 0.8.0 and 0.8.1 still work together with this
+version. Using a browser and linking devices need both the server and
+the app at 0.9.0.
+
+### For everybody
+
+- **vadio in a browser.** At <https://mansfalk.github.io/vadio-installer/>
+  there is a page that looks and works much like the app, with nothing to
+  install: rooms with voice, watching and sharing screens, and the
+  server's chat. It also fits a phone's screen. To get in, paste an
+  invitation made with the app at 0.9.0; older ones don't work there. The
+  page goes straight to the server.
+  - To share a screen with its sound, use Chrome or Edge, and turn on the
+    switch for sound in the browser's own dialog. Firefox and Safari
+    can't share sound, but they play what others share.
+  - Firefox only reaches a server by its IP address, not by a name such
+    as `friends.example.org`.
+  - Not there yet: the rooms' own chats, volume for each person, choosing
+    devices, push-to-talk, and sharing only a part of a screen.
+- **Share a part of a screen or window**, for instance the middle of a
+  very wide one. When choosing what to share, press the button "Share only
+  a part of it" on its picture, then drag a frame or take one of the usual
+  parts.
+- **One name on several devices.** "Link another device" in the server's
+  menu makes a code, good once and for ten minutes. On the other
+  computer, paste it as the address under "Add a server"; in a browser,
+  paste it where an invitation goes. The devices then count as one person,
+  with the same name, admin rights and messages. Joining a room on one
+  takes you out of it on the other.
+- A chat message that was on its way when the connection was lost goes
+  back into the box, with a note, instead of disappearing.
+
+### For whoever runs a server
+
+- **Update the server to let browsers in.** They use the same port as the
+  app, over TCP, so there is nothing to set up. Then send new invitations
+  to those who want to use one (see [Browsers](hosting.md#browsers)).
+- The server makes two new files, `browser-cert.pem` and
+  `browser-key.pem`. Keep them with your backup: without them, everybody
+  who uses a browser needs a new invitation.
+- Linked devices are kept in `names.toml`. If you go back to an older
+  server, it drops them, and they have to be linked again.
+- The media server packed in is now LiveKit 1.14.1, which has security
+  fixes.
+
+## 0.8.1
+
+Works together with apps and servers at 0.8.0; nothing changed between
+them.
+
+### For everybody
+
+- **Joining a room no longer hangs.** Leaving or changing rooms while the
+  app was still joining one could leave it stuck at joining, without
+  sound or video, until it was started again.
+- Everything that is wrong is shown under the rooms. Before, a microphone
+  that worked could hide that the speakers did not.
+- An admin who is refused when putting somebody out, banning them or
+  making them an admin from the menu on their name is told why.
+- Escape closes every menu and dialog, also the newer ones such as
+  "Members" and the invitation.
+- The box for the code under "Become admin" can be typed in at once every
+  time it is opened, not only the first.
+
+### For whoever runs a server
+
+- Nothing to do. The server does the same as at 0.8.0, so it can be
+  updated whenever it suits.
+
 ## 0.8.0
 
 The app and the server have to be updated together this time: an app
