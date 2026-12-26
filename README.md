@@ -72,8 +72,11 @@ server's chat, much as in the app.
   cannot share sound, but they play what others share.
 - Firefox only reaches a server by its IP address, not by a name such as
   `friends.example.org`.
-- Only in the app: the rooms' own chats, volume for each person, choosing
-  devices, push-to-talk, and sharing only a part of a screen.
+- Push-to-talk only works while the page is in front. The app hears the
+  key whichever program you are in.
+- Safari and phones may not let a page choose the speakers. Everything is
+  then played on those the system uses.
+- Only in the app: sharing only a part of a screen.
 
 ## Hosting a server
 

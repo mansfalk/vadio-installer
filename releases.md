@@ -4,6 +4,44 @@ What changed in each version, for the people who use it. The installed
 app updates itself; the server is downloaded and started again by whoever
 runs it.
 
+## 0.10.0
+
+Works together with apps and servers at 0.9.0; nothing changed between
+them.
+
+### For everybody
+
+- **The page in a browser now does nearly all the app does.** New there:
+  - the chat of the room you are in, and pinning a chat beside a share;
+  - the menu on a person: volume up to 200 %, muting them for yourself,
+    mentioning them, and what admins can do. Streams can be played
+    louder too;
+  - choosing the microphone and, where the browser allows it, the
+    speakers;
+  - the microphone only transmits while you speak, or while you hold a
+    key. The key only works while the page is in front;
+  - inviting people, linking another device, changing a server, becoming
+    an admin and the list of members;
+  - a sound for new messages, and a room list that can be dragged wider.
+
+  Only sharing a part of a screen still needs the app.
+- **Noise suppression in the browser**, with the same choices as in the
+  app. It starts out as Strongest, which also takes out whistling and
+  music. If a device is too slow for that, the page says so and uses
+  Strong.
+- **New installs of the app start out with the strongest noise
+  suppression.** If you have the app already, yours stays as it is; it is
+  in the settings under "Noise suppression".
+- The chat of a room no longer stays at "Loading the chat..." after
+  leaving the room and coming right back.
+- A chat message the server refuses always goes back into the box. Of
+  several sent quickly, one could be lost.
+
+### For whoever runs a server
+
+- Nothing to do. The server does the same as at 0.9.0, so it can be left
+  as it is.
+
 ## 0.9.0
 
 Apps and servers at 0.8.0 and 0.8.1 still work together with this
