@@ -4,6 +4,26 @@ What changed in each version, for the people who use it. The installed
 app updates itself; the server is downloaded and started again by whoever
 runs it.
 
+## 0.10.1
+
+Works together with apps and servers at 0.9.0 and 0.10.0. The fix is in
+the server; the app and the page do the same as at 0.10.0.
+
+### For whoever runs a server
+
+- **Voice gets through on a machine with more than one network address**,
+  for example one that also runs Tailscale. With `public_address` set, the
+  server could listen for voice on only one of its addresses. When the
+  router passed voice on to another, people saw the rooms but could not
+  join them: the app said `wait_pc_connection timed out`, and the page
+  that voice does not get through. Now the server answers on all of them.
+  - Update the server if this happened to you. There is nothing to change
+    in `server.toml`.
+  - Firewall rules added to work around it, such as `nft` rules that
+    rewrite the address of UDP port 7879, can be removed.
+  - People who join a room are now also told the server's addresses on
+    its own networks, such as `192.168.x.x`.
+
 ## 0.10.0
 
 Works together with apps and servers at 0.9.0; nothing changed between

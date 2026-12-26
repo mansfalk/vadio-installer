@@ -384,6 +384,10 @@ as 7880, and pass that one on for TCP as well.
   `public_address` has to be set: the server cannot find out a VPN
   address by itself.
 
+A machine with Tailscale on it can just as well use its public address:
+people then come in through the router, with or without Tailscale of their
+own.
+
 ## Several servers on one machine
 
 Each server needs a folder of its own and a port of its own. Make a second
