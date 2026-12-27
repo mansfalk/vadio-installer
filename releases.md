@@ -4,6 +4,43 @@ What changed in each version, for the people who use it. The installed
 app updates itself; the server is downloaded and started again by whoever
 runs it.
 
+## 0.11.0
+
+Works together with apps and servers from 0.9.0 on. The changes are in the
+app and the page; the server does the same as at 0.10.1.
+
+### For everybody
+
+- **Shared screens freeze far less and stay sharp** when the way to the
+  server loses packets, as it can over the internet:
+  - the app no longer sends bursts of extra data to test the line, which
+    could stop the picture for a second about once a minute. Whoever
+    shares needs this version; viewers get the good of it with an older
+    one too;
+  - a share no longer stays blurry for minutes after a short disturbance.
+    This goes for sharing from the page as well;
+  - when a picture is lost, the app goes on in under a second instead of
+    after more than three.
+- **Less delay when watching in the app.** On a connection that loses
+  packets, pictures were held back by up to 400 ms. With a server close by
+  it is now about 100 ms. A share could also stand still for up to a
+  minute once the connection had recovered; that is fixed.
+- **A share has a tab of its own** beside the chats, in the app and on the
+  page. The share and the chat take turns in the middle, so the picture
+  gets all the room. While you read a chat, the share goes on small in its
+  corner; click it to go back.
+- **Full screen in the app**, with the button in the row of tabs or a
+  double click on the picture. Escape leads back.
+- **A share in a window of its own** in the app, for example on another
+  screen.
+- **See what you are sharing**: "Your share" shows a small live picture of
+  it, which can be hidden.
+
+### For whoever runs a server
+
+- Nothing to do. A server at 0.9.0 or later can be left as it is. If
+  yours runs on a machine with more than one network address, see 0.10.1.
+
 ## 0.10.1
 
 Works together with apps and servers at 0.9.0 and 0.10.0. The fix is in
