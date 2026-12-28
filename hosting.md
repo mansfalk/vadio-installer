@@ -159,9 +159,12 @@ server's key instead, the way SSH does. The server makes a key and a
 certificate on its first start and prints the key's fingerprint next to
 the password. Give people the fingerprint with the invitation and the app
 checks it on the first connection (it goes under "Advanced settings" in
-the server form). The invitation code the app makes ("Invite people" in
+the server form). The invitation the app makes ("Invite people" in
 a server's menu, once you have added the server yourself) carries the
-address, the password and the fingerprint together. With the fingerprint
+address, the password and the fingerprint together. It is a link to the
+page for browsers, with all of that after the `#`: a browser does not send
+that part to whoever hosts the page, but everybody who sees the link has
+it. With the fingerprint
 left out, the app takes whatever key the server shows the first time and
 holds the server to it from then on. Either way the
 app refuses the server if its key changes, saying so with the new
@@ -191,8 +194,12 @@ there have to be cleared first (see [Names](#names)): in a browser, the
 proof that a name is one's own goes by this certificate. A certificate
 of your own in `tls_certificate` is not used for browsers.
 
-Firefox cannot connect to a server by a name such as
-`friends.example.org`, only by its IP address. Other browsers can.
+Firefox can only connect to an IP address. For a server with a name such
+as `friends.example.org`, the page looks the address up with Cloudflare's
+public name service, which learns that name and nothing else of the
+server. A name that only your own network knows, such as one of
+Tailscale's, cannot be found that way: use another browser there, or an
+invitation with the IP address. Other browsers look names up themselves.
 
 ### Names
 
@@ -282,7 +289,7 @@ turned away under any name, and its name stays reserved. It does not
 stop somebody determined: an app set up afresh is a new install, which
 the password still lets in. To keep somebody out for good, change the
 password too and give the new one to everybody else, for which a new
-invitation code is the quickest way.
+invitation is the quickest way.
 
 Everything an admin does is written to the server's log, with who did
 it.

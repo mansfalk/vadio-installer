@@ -4,6 +4,41 @@ What changed in each version, for the people who use it. The installed
 app updates itself; the server is downloaded and started again by whoever
 runs it.
 
+## 0.12.0
+
+Works together with apps and servers from 0.9.0 on. The changes are in the
+app and the page; the server does the same as at 0.10.1.
+
+### For everybody
+
+- **Invite people with a link.** "Invite people" now gives a link instead
+  of a code. On Windows it opens a page where your friend chooses:
+  - **Open in the app** starts the app, or brings it to the front, with
+    the invitation filled in;
+  - **Use it in the browser** goes on right there;
+  - **Get the app for Windows** downloads it.
+
+  On other systems the page goes straight on in the browser. Like the code,
+  the link holds the server's password, so send it in private.
+  - Codes still work, and the link can be pasted wherever a code can.
+  - "Open in the app" works once this version has been started. Apps up to
+    0.11.0 can't read a pasted link either; the page also shows the code,
+    which they can.
+  - A link to a server you have already just shows it. If its password is
+    new, the app has it filled in for you to save.
+- **Firefox reaches a server by its name**, such as `friends.example.org`,
+  and no longer only by its IP address. The page looks the name up with
+  Cloudflare's public name service, which therefore learns it. A name that
+  is not public, such as one inside a Tailscale network, still needs
+  another browser or the IP address.
+- **Easier to see which room you are in**: it is marked in the list,
+  together with everybody in it, and its name stands out at the bottom.
+
+### For whoever runs a server
+
+- Nothing to do. A server at 0.9.0 or later can be left as it is. If
+  yours runs on a machine with more than one network address, see 0.10.1.
+
 ## 0.11.0
 
 Works together with apps and servers from 0.9.0 on. The changes are in the

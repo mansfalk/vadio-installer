@@ -27,9 +27,11 @@ For Windows 10 and 11 (64-bit).
 
 2. In the app, press **+** in the column on the left ("Add a server").
 
-   If you were sent an **invitation code** (it starts with
-   `vadio-invite1.`), paste it as the address: it fills in everything
-   but your name.
+   If you were sent an **invitation**, a link or a code that starts with
+   `vadio-invite1.`, paste it as the address: it fills in everything but
+   your name. Apps up to 0.11.0 only take the code, which is what comes
+   after the `#` in the link. Once the app has been started, the link can
+   also open it: choose **Open in the app** on the page it leads to.
 
    Otherwise fill in what whoever runs the server gave you:
 
@@ -59,10 +61,12 @@ runs the server to free the name before you can use it again.
 
 ## In a browser
 
-Nothing to install: open <https://mansfalk.github.io/vadio-installer/>,
-paste an invitation code, and choose your name. If you use the app
-already, paste a code from **Link another device** instead, and you go by
-the same name. There are rooms with voice, screen sharing and the
+Nothing to install: open the invitation link you were sent and choose
+your name. On Windows the page first asks whether to go on in the browser
+or with the app, which it can open or download. With an invitation code
+instead of a link, open <https://mansfalk.github.io/vadio-installer/> and
+paste it there. If you use the app already, paste a code from **Link
+another device** instead, and you go by the same name. There are rooms with voice, screen sharing and the
 server's chat, much as in the app.
 
 - The server has to be at version 0.9.0 or later, and so does the app the
@@ -70,8 +74,10 @@ server's chat, much as in the app.
 - **To share a screen with its sound, use Chrome or Edge**, and turn on
   the switch for sound in the browser's own dialog. Firefox and Safari
   cannot share sound, but they play what others share.
-- Firefox only reaches a server by its IP address, not by a name such as
-  `friends.example.org`.
+- Firefox reaches a server by a name such as `friends.example.org` only
+  if the name is known on the public internet. The page then looks it up
+  with Cloudflare's name service. Names inside a Tailscale network work in
+  other browsers.
 - Push-to-talk only works while the page is in front. The app hears the
   key whichever program you are in.
 - Safari and phones may not let a page choose the speakers. Everything is
@@ -167,11 +173,11 @@ Out of the box only the machine itself can connect.
      This is the simplest and safest way for a group of friends.
 
 3. Add the server in your own app, then choose **Invite people** in the
-   server's menu (the three dots beside its name) and send the code it
+   server's menu (the three dots beside its name) and send the link it
    shows to the others. It holds the address, the port, the password and
-   the fingerprint, so whoever has it can get in. The same code works in
-   the app and [in a browser](#in-a-browser). For the app you can also
-   give them those four by hand.
+   the fingerprint, so whoever has it can get in: send it in private. It
+   opens the page [for browsers](#in-a-browser), which also offers the
+   app. For the app you can also give them those four by hand.
 
 4. Make yourself the server's admin. A server without one prints a code
    when it starts and keeps it in `admin-code.txt` next to `server.toml`.
